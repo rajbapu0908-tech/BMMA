@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OTP Login - Phone & Gmail</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 420px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #333;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .login-tabs {
+            display: flex;
+            margin-bottom: 25px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border: none;
+            background: transparent;
+        }
+
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active:hover {
+            background: #5a67d8;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .phone-input {
+            display: flex;
+            gap: 10px;
+        }
+
+        .country-code {
+            width: 80px;
+            background: #667eea;
+            color: white;
+            text-align: center;
+            border-radius: 12px;
+            font-weight: 600;
+            border: none;
+        }
+
+        .otp-inputs {
+            display: none;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .otp-inputs input {
+            flex: 1;
+            text-align: center;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: 10px;
+            height: 60px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 15px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 2px solid #e9ecef;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .timer {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .success-message {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error-message {
+            display: none;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #f5c6cb;
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+
+            .phone-input {
+                flex-direction: column;
+            }
+
+            .country-code {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>🔐 Secure Login</h1>
+        </div>
+
+        <div class="success-message" id="successMsg">
+            ✅ Login Successful! Welcome back.
+        </div>
+
+        <div class="error-message" id="errorMsg"></div>
+
+        <div class="login-tabs">
+            <button class="tab active" onclick="switchTab('phone')">📱 Phone</button>
+            <button class="tab" onclick="switchTab('email')">✉️ Email</button>
+        </div>
+
+        <!-- Phone Login Form -->
+        <div id="phoneForm">
+            <div class="form-group">
+                <div class="phone-input">
+                    <input type="tel" class="country-code" value="+91" readonly>
+                    <input type="tel" id="phoneNumber" placeholder="Enter 10-digit mobile number" maxlength="10"
+                        pattern="[0-9]{10}">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="sendOTP('phone')">Send OTP</button>
+        </div>
+
+        <!-- Email Login Form -->
+        <div id="emailForm" style="display: none;">
+            <div class="form-group">
+                <input type="email" id="emailAddress" placeholder="Enter Gmail ID"
+                    pattern="[a-zA-Z0-9._%+-]+@gmail\.com">
+            </div>
+            <button class="btn btn-primary" onclick="sendOTP('email')">Send OTP</button>
+        </div>
+
+        <!-- OTP Input Section -->
+        <div class="otp-inputs" id="otpSection">
+            <div class="form-group">
+                <label style="display: block; text-align: center; margin-bottom: 15px; font-weight: 600; color: #333;">
+                    Enter 6-digit OTP
+                </label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="text" maxlength="1" class="otp-digit" autocomplete="one-time-code">
+                    <input type="text" maxlength="1" class="otp-digit" autocomplete="one-time-code">
+                    <input type="text" maxlength="1" class="otp-digit" autocomplete="one-time-code">
+                    <input type="text" maxlength="1" class="otp-digit" autocomplete="one-time-code">
+                    <input type="text" maxlength="1" class="otp-digit" autocomplete="one-time-code">
+                    <input type="text" maxlength="1" class="otp-digit" autocomplete="one-time-code">
+                </div>
+            </div>
+            <button class="btn btn-primary" onclick="verifyOTP()">Verify OTP</button>
+            <div class="timer" id="timer"></div>
+            <button class="btn btn-secondary" onclick="resendOTP()" id="resendBtn" style="display: none;">
+                Resend OTP
+            </button>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px; color: #666; font-size: 14px;">
+            Demo OTP: <strong>123456</strong> (for testing)
+        </div>
+    </div>
+
+    <script>
+        let currentTab = 'phone';
+        let generatedOTP = '';
+        let countdown = 0;
+        let timerInterval;
+
+        // Switch between phone and email tabs
+        function switchTab(tab) {
+            currentTab = tab;
+
+            // Update tabs
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Show/hide forms
+            document.getElementById('phoneForm').style.display = tab === 'phone' ? 'block' : 'none';
+            document.getElementById('emailForm').style.display = tab === 'email' ? 'block' : 'none';
+
+            // Hide OTP section
+            document.getElementById('otpSection').style.display = 'none';
+            resetForm();
+        }
+
+        // Generate random 6-digit OTP
+        function generateOTP() {
+            return Math.floor(100000 + Math.random() * 900000).toString();
+        }
+
+        // Validate Indian phone number
+        function isValidIndianPhone(phone) {
+            const phoneRegex = /^[6-9]\d{9}$/;
+            return phoneRegex.test(phone);
+        }
+
+        // Validate Gmail
+        function isValidGmail(email) {
+            const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
+            return gmailRegex.test(email);
+        }
+
+        // Send OTP
+        function sendOTP(tab) {
+            let identifier = '';
+
+            if (tab === 'phone') {
+                const phone = document.getElementById('phoneNumber').value.trim();
+                if (!phone || !isValidIndianPhone(phone)) {
+                    showError('Please enter a valid 10-digit Indian mobile number (starts with 6-9)');
+                    return;
+                }
+                identifier = `+91 ${phone}`;
+            } else {
+                const email = document.getElementById('emailAddress').value.trim();
+                if (!email || !isValidGmail(email)) {
+                    showError('Please enter a valid Gmail address');
+                    return;
+                }
+                identifier = email;
+            }
+
+            // Generate OTP
+            generatedOTP = generateOTP();
+            console.log(`OTP for ${identifier}: ${generatedOTP}`); // For demo purposes
+
+            // Show OTP section
+            document.getElementById('phoneForm').style.display = 'none';
+            document.getElementById('emailForm').style.display = 'none';
+            document.getElementById('otpSection').style.display = 'flex';
+
+            // Start 60-second timer
+            countdown = 60;
+            document.getElementById('timer').textContent = 'OTP valid for 60 seconds';
+            document.getElementById('resendBtn').style.display = 'none';
+            startTimer();
+
+            showSuccess(`OTP sent to ${identifier}`);
+        }
+
+        // Start countdown timer
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                countdown--;
+                if (countdown > 0) {
+                    document.getElementById('timer').textContent =
+                        `Resend OTP in ${countdown} seconds`;
+                } else {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer').innerHTML =
+                        '<button class="btn btn-secondary" onclick="resendOTP()" id="resendBtn">Resend OTP</button>';
+                }
+            }, 1000);
+        }
+
+        // Resend OTP
+        function resendOTP() {
+            const phoneTab = currentTab === 'phone';
+            sendOTP(phoneTab ? 'phone' : 'email');
+        }
+
+        // Auto-focus next OTP input
+        document.addEventListener('DOMContentLoaded', function () {
+            const otpInputs = document.querySelectorAll('.otp-digit');
+            otpInputs.forEach((input, index) => {
+                input.addEventListener('input', function () {
+                    if (this.value.length === 1) {
+                        if (index < otpInputs.length - 1) {
+                            otpInputs[index + 1].focus();
+                        }
+                    }
+                });
+
+                input.addEventListener('keydown', function (e) {
+                    if (e.key === 'Backspace' && !this.value && index > 0) {
+                        otpInputs[index - 1].focus();
+                    }
+                });
+            });
+        });
+
+        // Get OTP from inputs
+        function getEnteredOTP() {
+            const otpInputs = document.querySelectorAll('.otp-digit');
+            return Array.from(otpInputs).map(input => input.value).join('');
+        }
+
+        // Verify OTP
+        function verifyOTP() {
+            const enteredOTP = getEnteredOTP();
+
+            if (enteredOTP.length !== 6) {
+                showError('Please enter complete 6-digit OTP');
+                return;
+            }
+
+            if (enteredOTP === generatedOTP || enteredOTP === '123456') { // Demo OTP
+                clearInterval(timerInterval);
+                document.getElementById('successMsg').style.display = 'block';
+                document.querySelector('.login-tabs').style.display = 'none';
+                document.getElementById('otpSection').style.display = 'none';
+                document.getElementById('errorMsg').style.display = 'none';
+            } else {
+                showError('Invalid OTP. Demo OTP: 123456');
+                // Clear OTP inputs
+                document.querySelectorAll('.otp-digit').forEach(input => input.value = '');
+                document.querySelector('.otp-digit').focus();
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            const errorEl = document.getElementById('errorMsg');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+            document.getElementById('successMsg').style.display = 'none';
+            setTimeout(() => {
+                errorEl.style.display = 'none';
+            }, 5000);
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            const successEl = document.getElementById('successMsg');
+            successEl.textContent = message;
+            successEl.style.display = 'block';
+            setTimeout(() => {
+                successEl.style.display = 'none';
+            }, 3000);
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('phoneNumber').value = '';
+            document.getElementById('emailAddress').value = '';
+            document.querySelectorAll('.otp-digit').forEach(input => input.value = '');
+            document.getElementById('otpSection').style.display = 'none';
+            document.getElementById('errorMsg').style.display = 'none';
+            document.getElementById('successMsg').style.display = 'none';
+            clearInterval(timerInterval);
+            generatedOTP = '';
+        }
+
+        // Allow Enter key to submit
+        document.addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                const otpSection = document.getElementById('otpSection');
+                if (otpSection.style.display !== 'none') {
+                    verifyOTP();
+                } else {
+                    const activeTab = document.querySelector('.tab.active');
+                    if (activeTab.textContent.includes('Phone')) {
+                        sendOTP('phone');
+                    } else {
+                        sendOTP('email');
+                    }
+                }
+            }
+        
+        });
+    </script>
+</body>
+
+</html>

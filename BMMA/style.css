@@ -1,0 +1,94 @@
+div {
+    border: black 1px solid;
+}
+
+header {
+    border: 1.5px solid rgb(255, 255, 255);
+    padding: 20px;
+    justify-self: center;
+    text-align: center;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    border-radius: 15px;
+    font-weight: bold;
+    margin: 15px;
+}
+
+nav {
+    width: auto;
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    background-color: rgb(44, 44, 133, .75);
+}
+
+nav a:hover {
+    color: rgb(255, 255, 0, .5);
+}
+
+section {
+    padding: 20px;
+    min-height: 300px;
+    background-color: white;
+
+    min-width: 90%;
+}
+
+p {
+    color: rgb(98, 85, 85);
+}
+
+.container {
+    border: none;
+    border-radius: 8px;
+    justify-content: center;
+    display: flex;
+    width: 90%;
+    margin: 50px auto;
+    background: white;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.input-field {
+    position: relative;
+}
+
+
+.input-field input {
+    padding: 8px;
+    font-size: 1rem;
+    border-radius: 8px;
+    border: 1px solid #8d8d8d;
+    letter-spacing: 1px;
+    width: 100%;
+}
+
+
+
+footer {
+    position: fixed;
+    width: 100%;
+    text-align: center;
+    border-radius: 8px;
+    bottom: 0px;
+    padding: 1px 20px;
+    background: #225daa;
+}
+
+footer a {
+    color: aliceblue;
+    border-radius: 8px;
+    padding: 8px 10px;
+    text-decoration: none;
+}
+
+section {
+    padding: 20px;
+    min-height: 300px;
+    background-color: white;
+
+    min-width: 90%;
+}
